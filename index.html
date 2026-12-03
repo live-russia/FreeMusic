@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11111b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FreeMusic">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>FreeMusic</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#101019;--panel:#191927;--panel2:#222236;--text:#f7f5ff;--muted:#a6a4b8;--accent:#9b7bff;--accent2:#52d6c5;--line:#ffffff12;--glow:#9b7bff33}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,var(--glow),transparent 65%),var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding-bottom:110px}
+button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit}button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:760px;margin:auto;padding:20px 16px 30px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{font-size:25px;font-weight:850;letter-spacing:-1.2px}.brand span{color:var(--accent)}.topright{display:flex;gap:8px;align-items:center}.iconbtn,.pill{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 13px;color:var(--text)}
+h1{font-size:27px;line-height:1.15;margin:8px 0 7px;letter-spacing:-.7px}h2{font-size:19px;margin:25px 0 13px}h3{margin:0;font-size:16px}.muted{color:var(--muted)}.small{font-size:12px}.hero{padding:22px;border-radius:25px;background:linear-gradient(125deg,color-mix(in srgb,var(--accent) 35%,var(--panel)),var(--panel) 70%);border:1px solid var(--line);margin-bottom:22px;position:relative;overflow:hidden}.hero:after{content:"♫";position:absolute;right:17px;top:-30px;font-size:150px;opacity:.08;transform:rotate(15deg)}.hero p{color:var(--muted);max-width:330px;margin:0 0 17px}.primary{background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));color:#fff;font-weight:750;border-radius:14px;padding:12px 17px;box-shadow:0 8px 28px var(--glow)}.secondary{background:var(--panel2);border:1px solid var(--line);padding:11px 15px;border-radius:13px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.searchbar{display:flex;gap:8px;margin:16px 0}.searchbar input,.field input,.field select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);outline:none}.searchbar input:focus,.field input:focus{border-color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.track{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:10px;min-width:0}.cover{width:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover;background:linear-gradient(135deg,var(--panel2),var(--accent));display:grid;place-items:center;font-size:35px}.tracktitle{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:9px}.trackartist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trackactions{display:flex;gap:7px;margin-top:10px}.trackactions button{flex:1;padding:9px 5px;border-radius:10px;background:var(--panel2);font-size:12px}.trackactions .play{background:var(--accent);color:white}.empty{padding:25px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}.tabs{display:none}.bottom{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line)}.nav{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav button{background:transparent;color:var(--muted);padding:8px 3px;border-radius:13px;font-size:11px}.nav button b{display:block;font-size:19px;margin-bottom:2px}.nav button.active{background:var(--panel2);color:var(--accent)}.player{position:fixed;z-index:19;bottom:76px;left:10px;right:10px;max-width:740px;margin:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:9px 12px;display:none;align-items:center;gap:10px;box-shadow:0 8px 30px #0005}.player img{width:42px;height:42px;border-radius:9px;object-fit:cover}.playerinfo{min-width:0;flex:1}.playerinfo b,.playerinfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playerinfo span{font-size:12px;color:var(--muted)}.player button{background:transparent;font-size:20px;min-width:36px;min-height:40px}.player .skip{font-size:17px}.page{display:none}.page.active{display:block}.field{margin:13px 0}.field label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}.field input,.field select{margin-top:0}.auth{max-width:430px;margin:8vh auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:24px}.auth .brand{margin-bottom:20px}.auth button{width:100%;margin-top:9px}.link{color:var(--accent);background:none;padding:8px}.notice{padding:12px 14px;border-radius:13px;background:var(--panel2);color:var(--muted);font-size:13px;margin:12px 0}.userrow{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:8px 0}.themegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.themebtn{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);text-align:left}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.moods{display:flex;gap:8px;overflow:auto;padding-bottom:5px}.moods button{white-space:nowrap}.profilehead{padding:20px;background:linear-gradient(130deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px}.avatar{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:25px;font-weight:800}.toast{position:fixed;z-index:40;top:15px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:12px 17px;border-radius:13px;box-shadow:0 8px 30px #0007;display:none;max-width:90%;text-align:center}.progress{height:3px;background:var(--line);position:absolute;bottom:0;left:0;right:0}.progress i{display:block;height:100%;width:0;background:var(--accent)}.hidden{display:none!important}
+@media(max-width:420px){.app{padding:14px 12px 25px}.hero{padding:18px;border-radius:21px}h1{font-size:24px}.grid{gap:9px}.track{padding:8px}.trackactions button{font-size:11px}.player{left:7px;right:7px;gap:6px;padding:8px}.player img{width:38px;height:38px}.player button{min-width:32px}.brand{font-size:23px}}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app{padding-top:28px}.bottom{bottom:12px;border:1px solid var(--line);border-radius:20px;left:50%;right:auto;width:min(740px,calc(100% - 24px));transform:translateX(-50%)}.player{bottom:94px}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<section id="authView" class="auth">
+  <div class="brand">Free<span>Music</span></div>
+  <h1 id="authTitle">Твоя музыка. Твой мир.</h1>
+  <p class="muted" id="authSub">Войди или создай аккаунт, чтобы сохранять музыку и находить друзей.</p>
+  <div class="field"><label id="emailLabel">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  <div class="field"><label id="passwordLabel">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Минимум 6 символов"></div>
+  <div class="field" id="nameField"><label id="nameLabel">Имя в приложении</label><input id="authName" maxlength="30" placeholder="Как тебя называть?"></div>
+  <button class="primary" id="authSubmit" onclick="authSubmit()">Создать аккаунт</button>
+  <button class="link" id="authSwitch" onclick="toggleAuth()">Уже есть аккаунт? Войти</button>
+  <p class="small muted" id="authFoot">Для регистрации потребуется подтверждение почты, если оно включено в Supabase.</p>
+</section>
+<div id="mainApp" class="hidden">
+<div class="app">
+<header class="top"><div class="brand">Free<span>Music</span></div><div class="topright"><span class="small muted" id="userBadge"></span><button class="iconbtn" onclick="showPage('settings')" aria-label="Настройки">⚙</button></div></header>
+<section class="page active" id="page-search">
+  <div class="hero"><h1 id="welcomeTitle">Музыка под твоё настроение</h1><p id="welcomeText">Открывай новые треки, собирай избранное и создавай свой музыкальный мир.</p><button class="primary" onclick="startMix()" id="mixButton">▶ Слушать микс</button></div>
+  <h2 id="searchHeading">Поиск музыки</h2>
+  <div class="searchbar"><input id="searchInput" placeholder="Песня, исполнитель или альбом..." onkeydown="if(event.key==='Enter')searchMusic()"><button class="primary" onclick="searchMusic()" id="searchButton">Найти</button></div>
+  <div class="row between"><span class="muted small" id="searchHint">Поиск по открытой музыкальной библиотеке</span><span class="small muted" id="resultCount"></span></div>
+  <div id="searchResults" class="grid" style="margin-top:12px"></div>
+  <h2 id="moodHeading">Микс по настроению</h2><div class="moods" id="moodButtons"></div>
+  <div id="mixResults" class="grid" style="margin-top:12px"></div>
+</section>
+<section class="page" id="page-favorites">
+  <h1 id="favTitle">Избранное</h1><p class="muted" id="favSub">Музыка, которую ты сохранил.</p>
+  <div id="favoritesList" class="grid"></div>
+</section>
+<section class="page" id="page-profile">
+  <h1 id="profileTitle">Профиль</h1>
+  <div class="profilehead"><div class="row"><div class="avatar" id="avatar">♫</div><div style="min-width:0"><h2 id="profileName" style="margin:0 0 3px">Пользователь</h2><div class="muted small" id="profileHandle">@user</div></div></div>
+  <div class="row" style="margin-top:15px"><span class="pill small" id="friendCount">0 друзей</span><span class="pill small" id="myMusicCount">0 треков</span></div></div>
+  <h2 id="findPeopleTitle">Найти людей</h2><div class="searchbar"><input id="peopleInput" placeholder="Уникальный ID, например @sobachkin" onkeydown="if(event.key==='Enter')findPeople()"><button class="primary" onclick="findPeople()" id="peopleSearchBtn">Найти</button></div>
+  <div id="peopleResults"></div>
+  <div class="row between"><h2 id="friendsTitle">Друзья</h2><button class="link" onclick="loadFriends()" id="refreshFriends">Обновить</button></div><div id="friendsList"></div>
+  <h2 id="myMusicTitle">Моя музыка</h2><div id="profileMusic" class="grid"></div>
+</section>
+<section class="page" id="page-settings">
+  <h1 id="settingsTitle">Настройки</h1>
+  <h2 id="accountHeading">Аккаунт</h2>
+  <div class="field"><label id="displayNameLabel">Имя</label><input id="displayNameInput" maxlength="30"></div>
+  <div class="field"><label id="handleLabel">Уникальный ID (без @)</label><input id="handleInput" maxlength="24" placeholder="например sobachkin"></div>
+  <button class="primary" onclick="saveProfile()" id="saveProfileBtn">Сохранить профиль</button>
+  <h2 id="privacyHeading">Приватность музыки</h2>
+  <div class="field"><label id="privacyLabel">Кто может видеть моё избранное?</label><select id="privacySelect"><option value="public">Открытая — всем</option><option value="friends">Только друзьям</option><option value="private">Скрыть для всех</option></select></div>
+  <button class="secondary" onclick="savePrivacy()" id="savePrivacyBtn">Сохранить приватность</button>
+  <h2 id="languageHeading">Язык приложения</h2><div class="field"><select id="languageSelect" onchange="setLanguage(this.value)"><option value="ru">Русский</option><option value="en">English</option></select></div>
+  <h2 id="themeHeading">Цветовая тема</h2><div class="themegrid" id="themeGrid"></div>
+  <h2 id="aboutHeading">О приложении</h2><div class="notice" id="aboutText">FreeMusic — бесплатный музыкальный каталог. Доступность воспроизведения зависит от лицензии и источника аудиозаписи.</div>
+  <button class="secondary" onclick="signOut()" id="logoutBtn" style="margin-top:12px">Выйти из аккаунта</button>
+</section>
+</div>
+<div class="player" id="player"><img id="playerCover" alt=""><div class="playerinfo"><b id="playerTitle">—</b><span id="playerArtist">—</span></div><button class="skip" onclick="previousTrack()" aria-label="Previous">|◀</button><button onclick="togglePlay()" id="playerToggle" aria-label="Play or pause">▶</button><button class="skip" onclick="nextTrack()" aria-label="Next">▶|</button><button onclick="stopTrack()" aria-label="Close">×</button><audio id="audio" preload="metadata"></audio><div class="progress"><i id="progressBar"></i></div></div>
+<nav class="bottom"><div class="nav">
+<button class="active" data-page="search" onclick="showPage('search')"><b>⌕</b><span data-i="navSearch">Поиск</span></button>
+<button data-page="favorites" onclick="showPage('favorites')"><b>♡</b><span data-i="navFavorites">Избранное</span></button>
+<button data-page="profile" onclick="showPage('profile')"><b>◉</b><span data-i="navProfile">Профиль</span></button>
+<button data-page="settings" onclick="showPage('settings')"><b>⚙</b><span data-i="navSettings">Настройки</span></button>
+</div></nav>
+</div>
+<script>
+const SUPABASE_URL = "ВСТАВЬТЕ_URL_ВАШЕГО_SUPABASE";
+const SUPABASE_ANON_KEY = "ВСТАВЬТЕ_PUBLISHABLE_ИЛИ_ANON_KEY";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("ВСТАВЬТЕ") && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes("ВСТАВЬТЕ");
+const sb = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+let currentUser=null, myProfile=null, isRegister=true, currentTracks=[], favoriteIds=new Set(), friends=new Set(), currentTrack=null, language=localStorage.getItem('fm_lang')||'ru';
+let playbackQueue=[], playbackIndex=-1, mediaSessionReady=false;
+const themes=[
+ ['violet','#9b7bff','#52d6c5'],['ocean','#48a9ff','#48e0c1'],['rose','#ff719d','#ffb36b'],['emerald','#42c99a','#9be36b'],['sunset','#ff9566','#ffce70'],
+ ['blueberry','#738dff','#c28cff'],['ruby','#ff5579','#ff9eae'],['mint','#5bd5c2','#b3e8a5'],['gold','#d6ad55','#f0d58b'],['mono','#c2c2d0','#85859b']
+];
+const moodMap={ru:[['✨','Любое настроение',''],['⚡','Энергия','dance'],['🌙','Спокойствие','ambient'],['💜','Грусть','indie'],['☀️','Радость','pop'],['🔥','Драйв','rock']],en:[['✨','Any mood',''],['⚡','Energy','dance'],['🌙','Chill','ambient'],['💜','Melancholy','indie'],['☀️','Happy','pop'],['🔥','Drive','rock']]};
+const T={
+ru:{authTitle:'Твоя музыка. Твой мир.',authSub:'Войди или создай аккаунт, чтобы сохранять музыку и находить друзей.',email:'Электронная почта',password:'Пароль',name:'Имя в приложении',create:'Создать аккаунт',login:'Войти',switchLogin:'Уже есть аккаунт? Войти',switchReg:'Нет аккаунта? Зарегистрироваться',welcome:'Музыка под твоё настроение',welcomeText:'Открывай новые треки, собирай избранное и создавай свой музыкальный мир.',mix:'▶ Слушать микс',search:'Поиск музыки',find:'Найти',searchHint:'Поиск по открытой музыкальной библиотеке',mood:'Микс по настроению',favorites:'Избранное',favSub:'Музыка, которую ты сохранил.',profile:'Профиль',people:'Найти людей',friends:'Друзья',refresh:'Обновить',myMusic:'Моя музыка',settings:'Настройки',account:'Аккаунт',display:'Имя',handle:'Уникальный ID (без @)',save:'Сохранить профиль',privacy:'Приватность музыки',privacyLabel:'Кто может видеть моё избранное?',public:'Открытая — всем',onlyFriends:'Только друзьям',private:'Скрыть для всех',savePrivacy:'Сохранить приватность',language:'Язык приложения',theme:'Цветовая тема',about:'О приложении',aboutText:'FreeMusic — бесплатный музыкальный каталог. Доступность воспроизведения зависит от лицензии и источника аудиозаписи.',logout:'Выйти из аккаунта',navSearch:'Поиск',navFavorites:'Избранное',navProfile:'Профиль',navSettings:'Настройки',add:'♡ В избранное',added:'♥ В избранном',play:'▶ Слушать',noResults:'Ничего не найдено. Попробуй другой запрос.',noFav:'Здесь пока пусто. Найди музыку и добавь её в избранное.',noFriends:'Пока нет друзей. Найди человека по его ID.',noMusic:'Пользователь пока не добавил музыку или скрыл её.',request:'Добавить в друзья',pending:'Заявка отправлена',accept:'Принять',sent:'Входящие заявки',friendsCount:'друзей',tracks:'треков',saved:'Сохранено',error:'Ошибка',needConfig:'Сначала подключи Supabase: укажи URL и ключ в начале HTML, а затем выполни SQL-файл.',playing:'Сейчас играет',source:'Источник: Internet Archive',searching:'Ищем музыку…',noAudio:'Для этой записи не найден подходящий аудиофайл.',profileSaved:'Профиль сохранён',privacySaved:'Приватность обновлена',copied:'ID скопирован',mixEmpty:'Добавь несколько треков в избранное, чтобы собрать персональный микс.',remove:'Убрать',open:'Открыть профиль',handleError:'ID: 3–24 символа, латиница, цифры и _.',sameUser:'Это твой профиль.',friend:'Друг',cancel:'Отмена',noAccount:'Пользователь не найден.'},
+en:{authTitle:'Your music. Your world.',authSub:'Sign in or create an account to save music and find friends.',email:'Email address',password:'Password',name:'Display name',create:'Create account',login:'Sign in',switchLogin:'Already have an account? Sign in',switchReg:'No account? Register',welcome:'Music for your mood',welcomeText:'Discover tracks, collect favorites and create your own music world.',mix:'▶ Listen to mix',search:'Search music',find:'Search',searchHint:'Search the open music library',mood:'Mood mix',favorites:'Favorites',favSub:'Music you have saved.',profile:'Profile',people:'Find people',friends:'Friends',refresh:'Refresh',myMusic:'My music',settings:'Settings',account:'Account',display:'Name',handle:'Unique ID (without @)',save:'Save profile',privacy:'Music privacy',privacyLabel:'Who can see my favorites?',public:'Public — everyone',onlyFriends:'Friends only',private:'Private — only me',savePrivacy:'Save privacy',language:'App language',theme:'Color theme',about:'About',aboutText:'FreeMusic is a free music catalogue. Playback availability depends on the recording license and source.',logout:'Sign out',navSearch:'Search',navFavorites:'Favorites',navProfile:'Profile',navSettings:'Settings',add:'♡ Favorite',added:'♥ Saved',play:'▶ Play',noResults:'Nothing found. Try another search.',noFav:'Nothing here yet. Search for music and add favorites.',noFriends:'No friends yet. Find someone by their ID.',noMusic:'This user has no saved music or keeps it private.',request:'Add friend',pending:'Request sent',accept:'Accept',sent:'Incoming requests',friendsCount:'friends',tracks:'tracks',saved:'Saved',error:'Error',needConfig:'Connect Supabase first: enter your URL and key near the top of this HTML, then run the SQL file.',playing:'Now playing',source:'Source: Internet Archive',searching:'Searching music…',noAudio:'No compatible audio file was found for this item.',profileSaved:'Profile saved',privacySaved:'Privacy updated',copied:'ID copied',mixEmpty:'Add a few favorites to build your personal mix.',remove:'Remove',open:'Open profile',handleError:'ID: 3–24 characters, letters, numbers and _.',sameUser:'This is your profile.',friend:'Friend',cancel:'Cancel',noAccount:'User not found.'}
+};
+const tr=k=>(T[language]||T.ru)[k]||k;
+function toast(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display='none',2800)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setLanguage(v){language=v;localStorage.setItem('fm_lang',v);applyLanguage();renderMoods();renderThemes()}
+function applyLanguage(){
+const map={authTitle:'authTitle',authSub:'authSub',emailLabel:'email',passwordLabel:'password',nameLabel:'name',authFoot:null,welcomeTitle:'welcome',welcomeText:'welcomeText',mixButton:'mix',searchHeading:'search',searchButton:'find',searchHint:'searchHint',moodHeading:'mood',favTitle:'favorites',favSub:'favSub',profileTitle:'profile',findPeopleTitle:'people',peopleSearchBtn:'find',friendsTitle:'friends',refreshFriends:'refresh',myMusicTitle:'myMusic',settingsTitle:'settings',accountHeading:'account',displayNameLabel:'display',handleLabel:'handle',saveProfileBtn:'save',privacyHeading:'privacy',privacyLabel:'privacyLabel',savePrivacyBtn:'savePrivacy',languageHeading:'language',themeHeading:'theme',aboutHeading:'about',aboutText:'aboutText',logoutBtn:'logout'};
+Object.entries(map).forEach(([id,k])=>{if(k&&document.getElementById(id))document.getElementById(id).textContent=tr(k)});
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));
+document.getElementById('authSubmit').textContent=isRegister?tr('create'):tr('login');
+document.getElementById('authSwitch').textContent=isRegister?tr('switchLogin'):tr('switchReg');
+let p=document.getElementById('privacySelect');if(p)p.innerHTML=`<option value="public">${tr('public')}</option><option value="friends">${tr('onlyFriends')}</option><option value="private">${tr('private')}</option>`;
+document.getElementById('languageSelect').value=language;
+document.getElementById('searchInput').placeholder=language==='ru'?'Песня, исполнитель или альбом...':'Song, artist or album...';
+document.getElementById('peopleInput').placeholder=language==='ru'?'Уникальный ID, например @sobachkin':'Unique ID, e.g. @sobachkin';
+}
+function toggleAuth(){isRegister=!isRegister;document.getElementById('nameField').classList.toggle('hidden',!isRegister);applyLanguage()}
+async function authSubmit(){
+ if(!sb){toast(tr('needConfig'));return}
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();
+ if(!email||password.length<6){toast(language==='ru'?'Укажи почту и пароль от 6 символов':'Enter an email and a password of at least 6 characters');return}
+ let res;
+ if(isRegister)res=await sb.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]}}});
+ else res=await sb.auth.signInWithPassword({email,password});
+ if(res.error){toast(res.error.message);return}
+ if(isRegister&&!res.data.session){toast(language==='ru'?'Проверь почту и подтверди регистрацию':'Check your email to confirm your account');return}
+ currentUser=res.data.user;await boot();
+}
+async function boot(){
+ if(!sb){document.getElementById('authView').classList.remove('hidden');return}
+ const {data:{session}}=await sb.auth.getSession();currentUser=session?.user||currentUser;
+ if(!currentUser){document.getElementById('authView').classList.remove('hidden');document.getElementById('mainApp').classList.add('hidden');return}
+ let {data:profile,error}=await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+ if(error){toast(error.message);return}myProfile=profile;
+ document.getElementById('authView').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');
+ document.getElementById('userBadge').textContent='@'+profile.handle;
+ document.getElementById('displayNameInput').value=profile.display_name||'';
+ document.getElementById('handleInput').value=profile.handle||'';
+ document.getElementById('privacySelect').value=profile.music_visibility||'public';
+ document.getElementById('languageSelect').value=language;
+document.getElementById('searchInput').placeholder=language==='ru'?'Песня, исполнитель или альбом...':'Song, artist or album...';
+document.getElementById('peopleInput').placeholder=language==='ru'?'Уникальный ID, например @sobachkin':'Unique ID, e.g. @sobachkin';
+ favoriteIds.clear();await loadFavorites();await loadFriends();renderProfile();applyLanguage();renderMoods();renderThemes();
+}
+async function signOut(){if(sb)await sb.auth.signOut();currentUser=null;myProfile=null;document.getElementById('mainApp').classList.add('hidden');document.getElementById('authView').classList.remove('hidden')}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='favorites')renderFavorites();if(name==='profile'){renderProfile();loadFriends()}if(name==='settings'){document.getElementById('displayNameInput').value=myProfile?.display_name||'';document.getElementById('handleInput').value=myProfile?.handle||'';document.getElementById('privacySelect').value=myProfile?.music_visibility||'public'}}
+async function searchMusic(){
+ const q=document.getElementById('searchInput').value.trim();if(!q)return;
+ const box=document.getElementById('searchResults');box.innerHTML=`<div class="notice">${tr('searching')}</div>`;
+ try{
+  const safeQ=q.replace(/[\\\\"]/g,' ').trim();
+  const terms='(title:"'+safeQ+'" OR creator:"'+safeQ+'" OR subject:"'+safeQ+'")';
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent('mediatype:audio AND licenseurl:(*creativecommons.org* OR *publicdomain*) AND '+terms)+'&fl[]=identifier,title,creator,year,licenseurl&rows=24&page=1&output=json';
+  let r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);let data=await r.json();
+  let docs=data.response?.docs||[];
+  // A broad fallback still requires an audio item; its license is displayed as unverified.
+  if(!docs.length){let u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('mediatype:audio AND '+terms)+'&fl[]=identifier,title,creator,year,licenseurl&rows=24&page=1&output=json';let rr=await fetch(u);let dd=await rr.json();docs=dd.response?.docs||[]}
+  const tracks=await Promise.all(docs.slice(0,18).map(async d=>{try{return await archiveTrack(d)}catch(e){return null}}));
+  currentTracks=tracks.filter(Boolean);document.getElementById('resultCount').textContent=currentTracks.length;
+  renderTracks('searchResults',currentTracks);
+ }catch(e){box.innerHTML=`<div class="notice">${esc(e.message)} — ${tr('noResults')}</div>`}
+}
+async function archiveTrack(d){
+ const id=d.identifier;const res=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!res.ok)return null;
+ const meta=await res.json(),files=meta.files||[];
+ const candidates=files.filter(f=>{let n=(f.name||'').toLowerCase(),fmt=(f.format||'').toLowerCase();return /\.(mp3|ogg|oga)$/i.test(n)&&!n.includes('_64kb')&&!n.includes('sample')&&(fmt.includes('mp3')||fmt.includes('ogg')||n.endsWith('.mp3')||n.endsWith('.ogg'))&&Number(f.size||0)>10000});
+ if(!candidates.length)return null;
+ candidates.sort((a,b)=>Number(b.size||0)-Number(a.size||0));const f=candidates[0];
+ const title=Array.isArray(d.title)?d.title[0]:d.title||id,creator=Array.isArray(d.creator)?d.creator.join(', '):d.creator||'Internet Archive';
+ return {id:'ia:'+id+':'+f.name,title:String(title),artist:String(creator),cover:'',url:'https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/'),license:d.licenseurl||'Не указана — проверь условия на странице источника',source:'Internet Archive',hasLicense:!!d.licenseurl,external:'https://archive.org/details/'+encodeURIComponent(id)};
+}
+function trackCard(t){const saved=favoriteIds.has(t.id);return `<article class="track"><div class="cover">${t.cover?`<img src="${esc(t.cover)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">`:'♫'}</div><div class="tracktitle" title="${esc(t.title)}">${esc(t.title)}</div><div class="trackartist">${esc(t.artist)}</div><div class="small muted" style="margin-top:5px">${esc(t.source||'Internet Archive')} · ${t.hasLicense?(language==='ru'?'лицензия указана':'license listed'):(language==='ru'?'лицензия не подтверждена':'license unverified')}</div><div class="trackactions"><button class="play" onclick="playTrack('${encodeURIComponent(t.id)}')">${tr('play')}</button><button onclick="toggleFavorite('${encodeURIComponent(t.id)}')">${saved?tr('added'):tr('add')}</button></div><a href="${esc(t.external||'https://archive.org')}" target="_blank" rel="noopener" class="small muted" style="display:block;margin-top:8px">${language==='ru'?'Проверить источник и лицензию':'Check source and license'} ↗</a></article>`}
+function renderTracks(id,tracks){let el=document.getElementById(id);el.innerHTML=tracks.length?tracks.map(trackCard).join():`<div class="empty" style="grid-column:1/-1">${tr('noResults')}</div>`}
+function playTrack(encoded){
+ let id=decodeURIComponent(encoded);
+ let source=[...currentTracks,...(window.allFavorites||[]),...(window.viewedTracks||[])];
+ let unique=new Map(source.map(x=>[x.id,x]));
+ let list=[...unique.values()];
+ let t=list.find(x=>x.id===id);
+ if(!t){toast(tr('noAudio'));return}
+ playbackQueue=list;playbackIndex=playbackQueue.findIndex(x=>x.id===id);
+ playQueueItem(playbackIndex);
+}
+function playQueueItem(index){
+ if(index<0||index>=playbackQueue.length)return;
+ playbackIndex=index;currentTrack=playbackQueue[index];
+ const a=document.getElementById('audio'),t=currentTrack;
+ a.src=t.url;a.load();
+ document.getElementById('playerCover').src=t.cover||'./icons/icon-192.png';
+ document.getElementById('playerTitle').textContent=t.title;
+ document.getElementById('playerArtist').textContent=t.artist;
+ document.getElementById('player').style.display='flex';
+ updateMediaMetadata();
+ a.play().then(()=>{document.getElementById('playerToggle').textContent='Ⅱ';updatePositionState()})
+ .catch(()=>{document.getElementById('playerToggle').textContent='▶';toast(tr('noAudio'))});
+}
+function nextTrack(){if(playbackIndex+1<playbackQueue.length)playQueueItem(playbackIndex+1)}
+function previousTrack(){const a=document.getElementById('audio');if(a.currentTime>3){a.currentTime=0;return}if(playbackIndex>0)playQueueItem(playbackIndex-1)}
+function updateMediaMetadata(){
+ if(!('mediaSession' in navigator)||!currentTrack)return;
+ const t=currentTrack,art=t.cover||new URL('./icons/icon-512.png',location.href).href;
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'FreeMusic',artist:t.artist||'Unknown artist',album:'FreeMusic',artwork:[{src:art,sizes:'512x512',type:'image/png'}]})}catch(e){}
+ navigator.mediaSession.playbackState=document.getElementById('audio').paused?'paused':'playing';
+}
+function updatePositionState(){
+ if(!('mediaSession' in navigator))return;
+ const a=document.getElementById('audio');
+ if(Number.isFinite(a.duration)&&a.duration>0&&navigator.mediaSession.setPositionState){
+  try{navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:a.playbackRate,position:Math.min(a.currentTime,a.duration)})}catch(e){}
+ }
+}
+function setupMediaSession(){
+ if(!('mediaSession' in navigator)||mediaSessionReady)return;
+ mediaSessionReady=true;
+ const handlers={play:()=>{const a=document.getElementById('audio');a.play().catch(()=>{});},pause:()=>document.getElementById('audio').pause(),
+  previoustrack:previousTrack,nexttrack:nextTrack,
+  seekbackward:(d)=>{const a=document.getElementById('audio');a.currentTime=Math.max(0,a.currentTime-(d.seekOffset||10));updatePositionState()},
+  seekforward:(d)=>{const a=document.getElementById('audio');a.currentTime=Math.min(a.duration||Infinity,a.currentTime+(d.seekOffset||10));updatePositionState()},
+  seekto:(d)=>{if(Number.isFinite(d.seekTime)){document.getElementById('audio').currentTime=d.seekTime;updatePositionState()}}
+ };
+ Object.entries(handlers).forEach(([name,fn])=>{try{navigator.mediaSession.setActionHandler(name,fn)}catch(e){}});
+}
+
+function togglePlay(){let a=document.getElementById('audio');if(!a.src)return;if(a.paused)a.play().catch(()=>{});else a.pause()}
+function stopTrack(){let a=document.getElementById('audio');a.pause();a.removeAttribute('src');a.load();document.getElementById('player').style.display='none';if('mediaSession' in navigator)navigator.mediaSession.playbackState='none'}
+const audioEl=document.getElementById('audio');
+audioEl.addEventListener('play',()=>{document.getElementById('playerToggle').textContent='Ⅱ';if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing';updateMediaMetadata();updatePositionState()});
+audioEl.addEventListener('pause',()=>{document.getElementById('playerToggle').textContent='▶';if('mediaSession' in navigator&&audioEl.src)navigator.mediaSession.playbackState='paused';updatePositionState()});
+audioEl.addEventListener('ended',()=>{if(playbackIndex+1<playbackQueue.length)nextTrack();else if('mediaSession' in navigator)navigator.mediaSession.playbackState='none'});
+audioEl.addEventListener('loadedmetadata',updatePositionState);
+audioEl.addEventListener('durationchange',updatePositionState);
+audioEl.addEventListener('timeupdate',()=>{let a=document.getElementById('audio');document.getElementById('progressBar').style.width=(a.duration?a.currentTime/a.duration*100:0)+'%';updatePositionState()});
+setupMediaSession();
+
+async function loadFavorites(){
+ if(!sb||!currentUser)return;let {data,error}=await sb.from('favorites').select('track_id,track_data').eq('user_id',currentUser.id);
+ if(error){toast(error.message);return}window.allFavorites=(data||[]).map(x=>x.track_data);favoriteIds=new Set((data||[]).map(x=>x.track_id));
+}
+async function toggleFavorite(encoded){
+ if(!sb){toast(tr('needConfig'));return}let id=decodeURIComponent(encoded),t=[...currentTracks,...window.allFavorites||[]].find(x=>x.id===id);if(!t)return;
+ if(favoriteIds.has(id)){let {error}=await sb.from('favorites').delete().eq('user_id',currentUser.id).eq('track_id',id);if(error){toast(error.message);return}favoriteIds.delete(id);window.allFavorites=(window.allFavorites||[]).filter(x=>x.id!==id)}
+ else{let {error}=await sb.from('favorites').insert({user_id:currentUser.id,track_id:id,track_data:t});if(error){toast(error.message);return}favoriteIds.add(id);window.allFavorites=[...(window.allFavorites||[]),t]}
+ renderTracks('searchResults',currentTracks);renderFavorites();renderProfile();toast(tr('saved'));
+}
+function renderFavorites(){renderTracks('favoritesList',window.allFavorites||[]);if(!(window.allFavorites||[]).length)document.getElementById('favoritesList').innerHTML=`<div class="empty" style="grid-column:1/-1">${tr('noFav')}</div>`}
+async function startMix(){if(!(window.allFavorites||[]).length){toast(tr('mixEmpty'));return}let seed=window.allFavorites[Math.floor(Math.random()*window.allFavorites.length)];document.getElementById('searchInput').value=seed.artist||seed.title;await searchMusic();showPage('search')}
+function renderMoods(){let el=document.getElementById('moodButtons');el.innerHTML=moodMap[language].map(m=>`<button class="secondary" onclick="moodMix('${m[2]}','${esc(m[1])}')">${m[0]} ${esc(m[1])}</button>`).join('')}
+async function moodMix(term,label){document.getElementById('searchInput').value=term?term+' music':'popular music';await searchMusic();toast(label)}
+async function saveProfile(){
+ let display_name=document.getElementById('displayNameInput').value.trim(),handle=document.getElementById('handleInput').value.trim().toLowerCase();
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(handle)){toast(tr('handleError'));return}
+ let {data,error}=await sb.from('profiles').update({display_name,handle}).eq('id',currentUser.id).select().single();
+ if(error){toast(error.code==='23505'?(language==='ru'?'Этот ID уже занят':'This ID is already taken'):error.message);return}
+ myProfile=data;document.getElementById('userBadge').textContent='@'+data.handle;renderProfile();toast(tr('profileSaved'));
+}
+async function savePrivacy(){let v=document.getElementById('privacySelect').value;let {error}=await sb.from('profiles').update({music_visibility:v}).eq('id',currentUser.id);if(error){toast(error.message);return}myProfile.music_visibility=v;toast(tr('privacySaved'))}
+async function findPeople(){
+ let q=document.getElementById('peopleInput').value.trim().replace(/^@/,'');if(!q)return;
+ let {data,error}=await sb.from('profiles').select('id,handle,display_name,music_visibility').ilike('handle',q).limit(10);
+ if(error){toast(error.message);return}let el=document.getElementById('peopleResults');
+ el.innerHTML=(data||[]).filter(p=>p.id!==currentUser.id).map(p=>`<div class="userrow row between"><div><b>${esc(p.display_name||p.handle)}</b><div class="muted small">@${esc(p.handle)}</div></div><button class="secondary" onclick="openUser('${p.id}')">${tr('open')}</button></div>`).join('')||`<div class="notice">${tr('noAccount')}</div>`;
+}
+async function openUser(id){
+ if(id===currentUser.id){toast(tr('sameUser'));return}
+ let {data:p,error}=await sb.from('profiles').select('id,handle,display_name,music_visibility').eq('id',id).single();if(error){toast(error.message);return}
+ let {data:rel}=await sb.from('friendships').select('*').or(`and(requester_id.eq.${currentUser.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${currentUser.id})`);
+ let relation=rel?.[0];let action=relation?.status==='accepted'?tr('friend'):relation?.requester_id===currentUser.id?tr('pending'):relation?.status==='pending'?`<button class="primary" onclick="acceptFriend('${relation.id}')">${tr('accept')}</button>`:`<button class="primary" onclick="sendFriend('${id}')">${tr('request')}</button>`;
+ let el=document.getElementById('peopleResults');el.innerHTML=`<div class="userrow"><div class="row between"><div><b>${esc(p.display_name||p.handle)}</b><div class="muted small">@${esc(p.handle)}</div></div>${action}</div><div id="otherMusic"></div></div>`;
+ let canSee=p.music_visibility==='public'||(p.music_visibility==='friends'&&relation?.status==='accepted');
+ if(canSee){let {data:f}=await sb.from('favorites').select('track_data').eq('user_id',id);let ts=(f||[]).map(x=>x.track_data);window.viewedTracks=ts;document.getElementById('otherMusic').innerHTML=ts.length?`<h3 style="margin:15px 0">${tr('myMusic')}</h3><div class="grid">${ts.map(trackCard).join('')}</div>`:`<p class="muted small">${tr('noMusic')}</p>`}
+ else document.getElementById('otherMusic').innerHTML=`<p class="muted small">${tr('noMusic')}</p>`;
+}
+async function sendFriend(id){let {error}=await sb.from('friendships').insert({requester_id:currentUser.id,addressee_id:id,status:'pending'});if(error){toast(error.message);return}openUser(id);toast(tr('pending'))}
+async function acceptFriend(id){let {error}=await sb.from('friendships').update({status:'accepted'}).eq('id',id);if(error){toast(error.message);return}loadFriends();toast(tr('saved'))}
+async function loadFriends(){
+ if(!sb||!currentUser)return;let {data,error}=await sb.from('friendships').select('*').or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+ if(error){console.warn(error);return}let rows=data||[],accepted=rows.filter(x=>x.status==='accepted');friends=new Set(accepted.map(x=>x.requester_id===currentUser.id?x.addressee_id:x.requester_id));
+ let ids=[...friends];let people=[];if(ids.length){let r=await sb.from('profiles').select('id,handle,display_name').in('id',ids);people=r.data||[]}
+ let incoming=rows.filter(x=>x.status==='pending'&&x.addressee_id===currentUser.id);
+ let html=incoming.map(x=>`<div class="userrow row between"><span class="small">${language==='ru'?'Заявка в друзья':'Friend request'}</span><button class="primary" onclick="acceptFriend('${x.id}')">${tr('accept')}</button></div>`).join('');
+ html+=people.map(p=>`<div class="userrow row between"><div><b>${esc(p.display_name||p.handle)}</b><div class="muted small">@${esc(p.handle)}</div></div><button class="secondary" onclick="openUser('${p.id}')">${tr('open')}</button></div>`).join('');
+ document.getElementById('friendsList').innerHTML=html||`<div class="empty">${tr('noFriends')}</div>`;
+ document.getElementById('friendCount').textContent=ids.length+' '+tr('friendsCount');
+}
+async function renderProfile(){
+ if(!myProfile)return;document.getElementById('profileName').textContent=myProfile.display_name||myProfile.handle;document.getElementById('profileHandle').textContent='@'+myProfile.handle;document.getElementById('avatar').textContent=(myProfile.display_name||myProfile.handle||'F').slice(0,1).toUpperCase();document.getElementById('myMusicCount').textContent=(window.allFavorites||[]).length+' '+tr('tracks');renderTracks('profileMusic',window.allFavorites||[]);if(!(window.allFavorites||[]).length)document.getElementById('profileMusic').innerHTML=`<div class="empty" style="grid-column:1/-1">${tr('noFav')}</div>`;
+}
+function renderThemes(){let el=document.getElementById('themeGrid');el.innerHTML=themes.map((t,i)=>`<button class="themebtn" onclick="setTheme(${i})"><span class="dot" style="background:${t[1]}"></span>${['Violet','Ocean','Rose','Emerald','Sunset','Blueberry','Ruby','Mint','Gold','Mono'][i]} ${localStorage.getItem('fm_theme')==i?'✓':''}</button>`).join('')}
+function setTheme(i){let t=themes[i];document.documentElement.style.setProperty('--accent',t[1]);document.documentElement.style.setProperty('--accent2',t[2]);document.documentElement.style.setProperty('--glow',t[1]+'33');localStorage.setItem('fm_theme',i);renderThemes()}
+applyLanguage();renderMoods();renderThemes();setTheme(Number(localStorage.getItem('fm_theme')||0));
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW registration failed',err)));
+}
+if(sb){sb.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser){currentUser=session.user;boot()}else if(!session?.user&&currentUser){currentUser=null;boot()}});boot()}else{document.getElementById('authView').classList.remove('hidden')}
+</script>
+</body></html>
